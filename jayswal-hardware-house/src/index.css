@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Inter:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, serif;
+  --font-display: "Playfair Display", Georgia, Cambria, serif;
+  
+  --color-primary: #050608;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #111318;
+  --color-on-primary-container: #D4AF37;
+  
+  --color-secondary: #D4AF37;
+  --color-on-secondary: #050608;
+  --color-secondary-container: #D4AF37;
+  --color-on-secondary-container: #050608;
+  
+  --color-surface-container-low: #0A0B0E;
+  --color-surface-container-lowest: #111318;
+  --color-surface-container: #111318;
+  --color-surface-container-high: #1c1d24;
+  --color-surface-container-highest: #262933;
+  
+  --color-on-surface: #e2e8f0;
+  --color-on-surface-variant: #94a3b8;
+  --color-outline: #475569;
+  --color-outline-variant: rgba(255, 255, 255, 0.08);
+  
+  --color-tertiary: #050608;
+  --color-on-tertiary: #e2e8f0;
+  --color-tertiary-container: #111318;
+}
+
+/* Base custom classes to match screenshots closely */
+body {
+  font-family: var(--font-sans);
+  background-color: var(--color-surface-container-low);
+  color: var(--color-on-surface);
+}
+
+.font-display-lg {
+  font-family: var(--font-display);
+}
+
+/* Floating animation for subtle details */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+  100% { transform: translateY(0px); }
+}
+
+.float-animation {
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Hide scrollbar utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

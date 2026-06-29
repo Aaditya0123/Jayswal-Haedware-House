@@ -1,0 +1,267 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model StoreSettings {
+  id              String   @id @default("default")
+  brandName       String   @default("Jayswal Hardware")
+  tagline         String   @default("Nepal's Premium Material Hub")
+  phone           String   @default("+977-1-4262345")
+  whatsapp        String   @default("https://wa.me/9851012345")
+  whatsappNumber  String   @default("9851012345")
+  email           String   @default("info@jayswalhardware.com")
+  address         String   @default("Tripureshwor, Kathmandu, Nepal (Opposite Dasharath Stadium)")
+  experienceYears Int      @default(20)
+  mapsQuery       String   @default("Tripureshwor Kathmandu Jayswal Hardware")
+  taxRate         Float    @default(0.13) // 13% VAT in Nepal
+  shippingRate    Float    @default(500)  // Default delivery flat rate
+  updatedAt       DateTime @updatedAt
+}
+
+model Category {
+  id          String    @id @default(uuid())
+  name        String    @unique
+  description String?
+  icon        String?
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Brand {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  logoUrl   String?
+  country   String?
+  products  Product[]
+  createdAt DateTime  @default(now())
+}
+
+model Product {
+  id            String             @id
+  name          String
+  categoryId    String
+  category      Category           @relation(fields: [categoryId], references: [id])
+  brandId       String?
+  brandRelation Brand?             @relation(fields: [brandId], references: [id])
+  brandName     String             @default("Generic")
+  price         Float
+  originalPrice Float?
+  image         String
+  isSale        Boolean            @default(false)
+  isPopular     Boolean            @default(false)
+  description   String             @db.Text
+  specs         Json               @default("{}")
+  stock         Int                @default(0)
+  warehouse     String             @default("KTM CENTRAL DEPOT")
+  rating        Float              @default(5.0)
+  reviewsCount  Int                @default(0)
+  barcode       String?            @unique
+  supplierId    String?
+  supplier      Supplier?          @relation(fields: [supplierId], references: [id])
+  reviews       Review[]
+  orderItems    OrderItem[]
+  wishlists     WishlistItem[]
+  inventoryLogs InventoryHistory[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+}
+
+model Customer {
+  id              String         @id @default(uuid())
+  name            String
+  email           String         @unique
+  passwordHash    String
+  phone           String?
+  address         String?
+  shippingStreet  String?
+  shippingCity    String?
+  shippingState   String?
+  shippingZip     String?
+  billingStreet   String?
+  billingCity     String?
+  billingState    String?
+  billingZip      String?
+  rewardPoints    Int            @default(0)
+  isVerified      Boolean        @default(false)
+  verificationToken String?
+  wishlist        WishlistItem[]
+  orders          Order[]
+  reviews         Review[]
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model Employee {
+  id                String   @id @default(uuid())
+  name              String
+  email             String   @unique
+  passwordHash      String
+  role              String   @default("Warehouse Staff") // 'Store Manager', 'Warehouse Staff', 'Delivery Driver', 'Sales Rep'
+  warehouse         String   @default("KTM CENTRAL DEPOT")
+  isVerified        Boolean  @default(true)
+  createdAt         DateTime @default(now())
+}
+
+model AdminAccount {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("Inventory Admin") // 'Super Admin', 'Inventory Admin', 'Sales Admin'
+  createdAt    DateTime @default(now())
+}
+
+model Order {
+  id             String      @id
+  customerId     String?
+  customer       Customer?   @relation(fields: [customerId], references: [id])
+  customerName   String
+  customerEmail  String
+  customerPhone  String?
+  items          OrderItem[]
+  amount         Float
+  discount       Float       @default(0)
+  tax            Float       @default(0)
+  shippingFee    Float       @default(0)
+  total          Float
+  paymentMethod  String      @default("Cash on Delivery") // 'Cash on Delivery', 'eSewa', 'Khalti', 'Fonepay', 'Bank Transfer'
+  paymentStatus  String      @default("Pending")          // 'Pending', 'Paid', 'Refunded'
+  status         String      @default("Pending")          // 'Pending', 'Packed', 'Shipped', 'Delivered', 'Cancelled'
+  shippingAddress String
+  notes          String?
+  invoiceUrl     String?
+  invoice        Invoice?
+  payments       Payment[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+}
+
+model OrderItem {
+  id          String  @id @default(uuid())
+  orderId     String
+  order       Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String
+  product     Product @relation(fields: [productId], references: [id])
+  productName String
+  price       Float
+  quantity    Int
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  orderId       String
+  order         Order    @relation(fields: [orderId], references: [id])
+  amount        Float
+  paymentMethod String
+  status        String   @default("Pending") // 'Pending', 'Completed', 'Failed', 'Refunded'
+  transactionId String?  @unique
+  createdAt     DateTime @default(now())
+}
+
+model Invoice {
+  id            String   @id @default(uuid())
+  orderId       String   @unique
+  order         Order    @relation(fields: [orderId], references: [id])
+  invoiceNumber String   @unique
+  subtotal      Float
+  tax           Float
+  discount      Float
+  total         Float
+  issuedAt      DateTime @default(now())
+  dueDate       DateTime
+}
+
+model Coupon {
+  id             String   @id @default(uuid())
+  code           String   @unique
+  discountType   String   @default("percentage") // 'percentage', 'fixed'
+  discountValue  Float
+  minOrderValue  Float    @default(0)
+  expiryDate     DateTime
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+}
+
+model Review {
+  id         String   @id @default(uuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  author     String
+  rating     Float
+  comment    String   @db.Text
+  isVerified Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model WishlistItem {
+  id         String   @id @default(uuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+  createdAt  DateTime @default(now())
+
+  @@unique([productId, customerId])
+}
+
+model Supplier {
+  id            String          @id @default(uuid())
+  name          String          @unique
+  contactPerson String
+  email         String
+  phone         String
+  address       String
+  products      Product[]
+  purchaseOrders PurchaseOrder[]
+  createdAt     DateTime        @default(now())
+}
+
+model PurchaseOrder {
+  id           String               @id
+  supplierId   String
+  supplier     Supplier             @relation(fields: [supplierId], references: [id])
+  supplierName String
+  items        PurchaseOrderItem[]
+  totalAmount  Float
+  status       String               @default("Draft") // 'Draft', 'Sent', 'Received', 'Cancelled'
+  orderedDate  DateTime             @default(now())
+  receivedDate DateTime?
+}
+
+model PurchaseOrderItem {
+  id              String        @id @default(uuid())
+  purchaseOrderId String
+  purchaseOrder   PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  productId       String
+  productName     String
+  quantity        Int
+  unitPrice       Float
+}
+
+model InventoryHistory {
+  id             String   @id @default(uuid())
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id])
+  productName    String
+  changeQuantity Int
+  type           String // 'Purchase Order', 'Sales Order', 'Audit', 'Manual Adjustment'
+  warehouse      String   @default("KTM CENTRAL DEPOT")
+  updatedBy      String
+  timestamp      DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  title     String
+  message   String
+  type      String   @default("info") // 'info', 'warning', 'low_stock', 'order'
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

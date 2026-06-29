@@ -1,0 +1,6 @@
+{
+  "name": "Jayswal Hardware House",
+  "description": "Nepal's premier e-commerce store for certified plumbing supplies, high-pressure pipes, industrial valves, designer faucets, and bathroom hardware.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
